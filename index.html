@@ -1,628 +1,535 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lucas Selis — Data Analyst & Business Intelligence</title>
-<meta name="description" content="Lucas Selis. Data Analyst & Business Intelligence, gestión y estrategia financiera, Rosario, Argentina.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<title>Lucas Selis — Dossier de trabajo</title>
 <style>
-  :root{
-    --bg:#0A0E13;
-    --panel:#111820;
-    --panel-2:#161F29;
-    --line:#232E39;
-    --text:#EDEAE0;
-    --muted:#8B93A0;
-    --teal:#3FB8A6;
-    --teal-glow:rgba(63,184,166,.35);
-    --gold:#E8B33D;
-    --gold-glow:rgba(232,179,61,.30);
-    --up:#4FBF7A;
-    --down:#D9704F;
+  :root {
+    --paper: #EFECE3;
+    --paper-raised: #F8F6EF;
+    --ink: #1A1D22;
+    --ink-muted: #5B6167;
+    --line: rgba(26,29,34,0.14);
+    --accent-amber: #8C5F10;
+    --accent-amber-soft: rgba(140,95,16,0.10);
+    --accent-teal: #17635E;
+    --accent-teal-soft: rgba(23,99,94,0.10);
+    --shadow: 0 1px 2px rgba(26,29,34,0.05);
+
+    --font-display: "Segoe UI", ui-sans-serif, "Helvetica Neue", Arial, sans-serif;
+    --font-body: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
   }
 
-  *{margin:0;padding:0;box-sizing:border-box;}
-  html{scroll-behavior:smooth;}
-  body{
-    background:var(--bg);
-    color:var(--text);
-    font-family:'IBM Plex Sans',sans-serif;
-    line-height:1.55;
-    -webkit-font-smoothing:antialiased;
-    overflow-x:hidden;
-  }
-  a{color:inherit;}
-  a:focus-visible, button:focus-visible{outline:2px solid var(--teal); outline-offset:3px;}
-  ::selection{background:var(--teal); color:var(--bg);}
-
-  @media (prefers-reduced-motion: reduce){
-    *{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important;}
-  }
-
-  .wrap{max-width:1040px; margin:0 auto; padding:0 28px;}
-
-  /* ---------------- ambient glow field (city-lights motif) ---------------- */
-  .glow-field{position:fixed; inset:0; z-index:-2; overflow:hidden; pointer-events:none;}
-  .glow-field span{
-    position:absolute; border-radius:50%;
-    background:radial-gradient(circle, var(--dot-color) 0%, transparent 70%);
-    opacity:.55; filter:blur(1px);
-    animation:drift var(--dur) ease-in-out infinite alternate;
-  }
-  @keyframes drift{
-    0%{ transform:translateY(0px) translateX(0px); }
-    100%{ transform:translateY(-18px) translateX(10px); }
-  }
-  .noise-veil{position:fixed; inset:0; z-index:-1; pointer-events:none;
-    background:radial-gradient(ellipse 900px 500px at 80% -10%, rgba(63,184,166,.08), transparent 60%),
-               radial-gradient(ellipse 700px 500px at -10% 40%, rgba(232,179,61,.06), transparent 60%);
-  }
-
-  /* ---------------- header ---------------- */
-  header{
-    position:sticky; top:0; z-index:60;
-    background:rgba(10,14,19,.72);
-    backdrop-filter:blur(10px);
-    border-bottom:1px solid var(--line);
-  }
-  .nav-row{display:flex; align-items:center; justify-content:space-between; padding:18px 0;}
-  .brand{font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:14px; letter-spacing:.05em;}
-  .brand span{color:var(--teal);}
-  nav{position:relative;}
-  nav ul{list-style:none; display:flex; gap:30px;}
-  nav a{
-    font-family:'IBM Plex Mono',monospace; font-size:12px; text-transform:uppercase; letter-spacing:.08em;
-    text-decoration:none; color:var(--muted); transition:color .2s;
-    position:relative; padding-bottom:4px;
-  }
-  nav a.active, nav a:hover{color:var(--text);}
-  nav a.active::after{
-    content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px;
-    background:linear-gradient(90deg,var(--teal),var(--gold)); border-radius:2px;
-  }
-  @media (max-width:640px){ nav ul{gap:16px;} nav a{font-size:10px;} }
-
-  /* ---------------- ticker (signature element) ---------------- */
-  .ticker-bar{
-    border-bottom:1px solid var(--line);
-    background:var(--panel);
-    overflow:hidden; white-space:nowrap;
-  }
-  .ticker-track{
-    display:inline-flex; gap:0;
-    animation:ticker 32s linear infinite;
-  }
-  .ticker-bar:hover .ticker-track{animation-play-state:paused;}
-  @keyframes ticker{ from{transform:translateX(0);} to{transform:translateX(-50%);} }
-  .tick{
-    display:inline-flex; align-items:center; gap:8px;
-    font-family:'IBM Plex Mono',monospace; font-size:12px;
-    padding:10px 22px; border-right:1px solid var(--line); color:var(--muted);
-  }
-  .tick b{color:var(--text); font-weight:500;}
-  .tick .up{color:var(--up);}
-  .tick .down{color:var(--down);}
-
-  /* ---------------- hero ---------------- */
-  .hero{padding:80px 0 40px; position:relative;}
-  .hero-grid{
-    display:grid; grid-template-columns:1.25fr .85fr; gap:56px; align-items:center;
-  }
-  @media (max-width:820px){ .hero-grid{grid-template-columns:1fr; gap:48px;} }
-
-  .eyebrow{
-    display:inline-flex; align-items:center; gap:8px;
-    font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.1em; text-transform:uppercase;
-    color:var(--teal); margin-bottom:24px;
-  }
-  .eyebrow .dot{width:7px; height:7px; border-radius:50%; background:var(--up); box-shadow:0 0 8px var(--up); animation:pulse 2s ease-in-out infinite;}
-  @keyframes pulse{0%,100%{opacity:1;} 50%{opacity:.35;}}
-
-  h1.name{
-    font-family:'Fraunces',serif; font-weight:600;
-    font-size:clamp(44px,7.4vw,80px); line-height:.98; letter-spacing:-.01em;
-  }
-  h1.name .accent{
-    background:linear-gradient(90deg,var(--teal),var(--gold));
-    -webkit-background-clip:text; background-clip:text; color:transparent;
-  }
-
-  .role-line{
-    display:flex; flex-wrap:wrap; gap:10px; align-items:baseline; margin-top:20px;
-    font-family:'IBM Plex Mono',monospace; font-size:clamp(12.5px,1.8vw,14.5px); color:var(--muted);
-  }
-  .role-line .sep{color:var(--line);}
-
-  .hero-sub{max-width:56ch; font-size:16.5px; color:var(--muted); margin-top:24px;}
-  .hero-sub strong{color:var(--text); font-weight:600;}
-
-  .hero-actions{display:flex; flex-wrap:wrap; gap:14px; margin-top:32px;}
-  .btn{
-    font-family:'IBM Plex Mono',monospace; font-size:12.5px; letter-spacing:.03em;
-    padding:13px 22px; text-decoration:none; display:inline-flex; align-items:center; gap:8px;
-    border-radius:3px; transition:transform .18s ease, box-shadow .18s ease, background .18s ease;
-  }
-  .btn-primary{background:var(--teal); color:#08110F; font-weight:600;}
-  .btn-primary:hover{transform:translateY(-2px); box-shadow:0 8px 24px var(--teal-glow);}
-  .btn-ghost{border:1px solid var(--line); color:var(--text);}
-  .btn-ghost:hover{border-color:var(--gold); color:var(--gold); transform:translateY(-2px);}
-
-  /* --- sparkline behind hero text --- */
-  .sparkline-wrap{position:absolute; left:0; right:0; bottom:-10px; height:70px; opacity:.5; pointer-events:none;}
-  .sparkline-wrap path{
-    fill:none; stroke:var(--teal); stroke-width:1.4;
-    stroke-dasharray:1200; stroke-dashoffset:1200;
-    animation:draw 2.6s ease forwards .3s;
-  }
-  @keyframes draw{ to{stroke-dashoffset:0;} }
-
-  /* --- photo panel --- */
-  .photo-panel{
-    position:relative; border-radius:14px; overflow:hidden;
-    border:1px solid var(--line);
-    background:var(--panel);
-    box-shadow:0 30px 60px -20px rgba(0,0,0,.6);
-    aspect-ratio:1/1.05;
-  }
-  .photo-panel img{
-    width:100%; height:100%; object-fit:cover; display:block;
-    filter:grayscale(1) contrast(1.08) brightness(.92);
-    mix-blend-mode:normal;
-  }
-  .photo-duotone{
-    position:absolute; inset:0;
-    background:linear-gradient(160deg, rgba(63,184,166,.55) 0%, rgba(10,14,19,.15) 45%, rgba(232,179,61,.45) 100%);
-    mix-blend-mode:color;
-  }
-  .photo-scan{
-    position:absolute; inset:0;
-    background:repeating-linear-gradient(0deg, rgba(0,0,0,.12) 0px, rgba(0,0,0,.12) 1px, transparent 1px, transparent 3px);
-    opacity:.35; pointer-events:none;
-  }
-  .photo-frame-tag{
-    position:absolute; top:14px; left:14px;
-    display:flex; align-items:center; gap:7px;
-    font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
-    background:rgba(10,14,19,.65); border:1px solid var(--line);
-    padding:6px 10px; border-radius:20px; backdrop-filter:blur(4px);
-  }
-  .photo-frame-tag .dot{width:6px; height:6px; border-radius:50%; background:var(--up); box-shadow:0 0 6px var(--up); animation:pulse 2s ease-in-out infinite;}
-  .photo-caption{
-    position:absolute; bottom:0; left:0; right:0; padding:16px;
-    font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--muted);
-    background:linear-gradient(0deg, rgba(10,14,19,.9), transparent);
-  }
-  .photo-caption b{color:var(--text);}
-
-  /* ---------------- KPI strip ---------------- */
-  .kpi-strip{
-    margin-top:70px; display:grid; grid-template-columns:repeat(3,1fr);
-    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
-  }
-  .kpi{padding:26px 22px; border-right:1px solid var(--line); transition:background .2s;}
-  .kpi:hover{background:var(--panel);}
-  .kpi:last-child{border-right:none;}
-  .kpi-num{
-    font-family:'Fraunces',serif; font-weight:600; font-size:clamp(30px,4.2vw,42px);
-    color:var(--teal); font-variant-numeric:tabular-nums;
-  }
-  .kpi-label{font-family:'IBM Plex Mono',monospace; font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-top:6px;}
-  @media (max-width:640px){ .kpi-strip{grid-template-columns:1fr;} .kpi{border-right:none; border-bottom:1px solid var(--line);} .kpi:last-child{border-bottom:none;} }
-
-  /* ---------------- reveal on scroll ---------------- */
-  .reveal{opacity:0; transform:translateY(28px); transition:opacity .7s ease, transform .7s ease;}
-  .reveal.in-view{opacity:1; transform:translateY(0);}
-
-  /* ---------------- section shell ---------------- */
-  section{padding:100px 0;}
-  .section-head{display:flex; align-items:baseline; gap:16px; margin-bottom:48px;}
-  .cell-ref{
-    font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--gold); letter-spacing:.06em;
-    border:1px solid var(--line); padding:3px 8px; border-radius:3px; background:var(--panel);
-  }
-  h2{font-family:'Fraunces',serif; font-weight:600; font-size:clamp(28px,3.6vw,38px);}
-  .section-rule{flex:1; height:1px; background:var(--line);}
-
-  /* ---------------- experience timeline ---------------- */
-  .timeline{position:relative; padding-left:32px;}
-  .timeline::before{
-    content:""; position:absolute; left:5px; top:6px; bottom:6px; width:1px;
-    background:linear-gradient(180deg, var(--teal), var(--line) 90%);
-  }
-  .entry{position:relative; padding-bottom:48px;}
-  .entry:last-child{padding-bottom:0;}
-  .entry::before{
-    content:""; position:absolute; left:-32px; top:6px; width:11px; height:11px; border-radius:50%;
-    background:var(--bg); border:2px solid var(--teal); box-shadow:0 0 0 4px var(--bg);
-  }
-  .entry-date{
-    font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--muted); margin-bottom:8px;
-  }
-  .entry-date .dur{color:var(--teal); font-weight:600; margin-left:8px;}
-  .entry-card{
-    border:1px solid var(--line); background:var(--panel); border-radius:10px; padding:24px 26px;
-    transition:border-color .25s, transform .25s, box-shadow .25s;
-    --mx:50%; --my:50%;
-    background-image:radial-gradient(320px circle at var(--mx) var(--my), rgba(63,184,166,.10), transparent 60%);
-  }
-  .entry-card:hover{border-color:var(--teal); transform:translateY(-3px); box-shadow:0 16px 40px -20px rgba(63,184,166,.35);}
-  .entry-card h3{font-family:'Fraunces',serif; font-weight:600; font-size:20px; margin-bottom:4px;}
-  .entry-company{
-    font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--gold); text-transform:uppercase; letter-spacing:.05em; margin-bottom:12px;
-  }
-  .entry-card ul{padding-left:18px; margin-top:8px;}
-  .entry-card li{font-size:14px; color:var(--muted); margin-bottom:7px;}
-  .entry-card li::marker{color:var(--teal);}
-  .entry-card p{font-size:14px; color:var(--muted); max-width:60ch;}
-
-  /* ---------------- education ---------------- */
-  .edu-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:14px;}
-  .edu-card{
-    border:1px solid var(--line); background:var(--panel); border-radius:10px; padding:22px;
-    transition:border-color .25s, transform .25s;
-    --mx:50%; --my:50%;
-    background-image:radial-gradient(260px circle at var(--mx) var(--my), rgba(232,179,61,.12), transparent 60%);
-  }
-  .edu-card:hover{border-color:var(--gold); transform:translateY(-3px);}
-  .edu-period{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--gold); text-transform:uppercase; letter-spacing:.06em; margin-bottom:10px;}
-  .edu-card h3{font-family:'Fraunces',serif; font-weight:600; font-size:17px; margin-bottom:6px;}
-  .edu-card p{font-size:13px; color:var(--muted);}
-  @media (max-width:640px){ .edu-grid{grid-template-columns:1fr;} }
-
-  /* ---------------- skills ---------------- */
-  .skills-row{display:flex; flex-wrap:wrap; gap:10px;}
-  .skill-chip{
-    font-family:'IBM Plex Mono',monospace; font-size:12.5px; padding:10px 17px;
-    border:1px solid var(--line); border-radius:20px; background:var(--panel);
-    transition:border-color .2s, color .2s, transform .2s;
-  }
-  .skill-chip:hover{border-color:var(--teal); color:var(--teal); transform:translateY(-2px);}
-
-  /* ---------------- footer ---------------- */
-  footer{background:var(--panel-2); border-top:1px solid var(--line); padding:90px 0 40px;}
-  footer .wrap{display:flex; flex-direction:column; gap:40px;}
-  footer h2{font-family:'Fraunces',serif; font-weight:600; font-size:clamp(30px,4.6vw,48px); max-width:17ch;}
-  footer h2 .accent{color:var(--teal);}
-  .contact-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:20px; border-top:1px solid var(--line); padding-top:30px;}
-  .contact-label{display:block; font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:8px; font-family:'IBM Plex Mono',monospace;}
-  .contact-item a, .contact-item span{font-family:'IBM Plex Mono',monospace; font-size:13px; text-decoration:none; color:var(--text); transition:color .2s;}
-  .contact-item a:hover{color:var(--teal);}
-  @media (max-width:640px){ .contact-grid{grid-template-columns:1fr;} }
-  .foot-note{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--muted); padding-top:22px; border-top:1px solid var(--line); margin-top:34px;}
-</style>
-</head>
-<body>
-
-<div class="glow-field" id="glowField" aria-hidden="true"></div>
-<div class="noise-veil" aria-hidden="true"></div>
-
-<header>
-  <div class="wrap nav-row">
-    <div class="brand">LUCAS<span>·</span>SELIS</div>
-    <nav aria-label="Navegación principal">
-      <ul id="navList">
-        <li><a href="#experiencia" data-nav>Experiencia</a></li>
-        <li><a href="#educacion" data-nav>Educación</a></li>
-        <li><a href="#skills" data-nav>Aptitudes</a></li>
-        <li><a href="#contacto" data-nav>Contacto</a></li>
-      </ul>
-    </nav>
-  </div>
-  <div class="ticker-bar" aria-hidden="true">
-    <div class="ticker-track" id="tickerTrack"></div>
-  </div>
-</header>
-
-<main>
-  <section class="hero">
-    <div class="wrap">
-      <div class="hero-grid">
-        <div>
-          <span class="eyebrow"><span class="dot"></span>Rosario, Santa Fe · Argentina</span>
-          <h1 class="name">Lucas <span class="accent">Selis</span></h1>
-          <div class="role-line">
-            <span>Data Analyst & Business Intelligence</span>
-            <span class="sep">/</span>
-            <span>Gestión y Estrategia Financiera</span>
-            <span class="sep">/</span>
-            <span>Estudiante de Economía Empresarial</span>
-          </div>
-          <p class="hero-sub">
-            Administro el ecosistema de datos de una empresa de distribución alimentaria,
-            transformando ventas, compras y tesorería en <strong>reportes y dashboards</strong>
-            que sostienen decisiones financieras diarias. En paralelo, curso Economía
-            Empresarial en la UCA y co-fundé un emprendimiento de e-commerce.
-          </p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="mailto:lucasselis7@gmail.com">Escribime →</a>
-            <a class="btn btn-ghost" href="https://www.linkedin.com/in/lucas-selis/" target="_blank" rel="noopener">Ver LinkedIn</a>
-          </div>
-        </div>
-
-        <div class="photo-panel">
-          <img src="profile.jpg" alt="Foto de Lucas Selis">
-          <div class="photo-duotone"></div>
-          <div class="photo-scan"></div>
-          <div class="photo-frame-tag"><span class="dot"></span>Disponible</div>
-          <div class="photo-caption"><b>Lucas Selis</b> — Rosario, AR</div>
-        </div>
-      </div>
-
-      <div class="sparkline-wrap" aria-hidden="true">
-        <svg viewBox="0 0 1000 70" preserveAspectRatio="none" width="100%" height="100%">
-          <path d="M0,50 L60,44 L120,52 L180,30 L240,38 L300,20 L360,34 L420,16 L480,26 L540,10 L600,22 L660,14 L720,24 L780,8 L840,18 L900,6 L960,14 L1000,4"/>
-        </svg>
-      </div>
-
-      <div class="kpi-strip reveal">
-        <div class="kpi">
-          <div class="kpi-num" data-count="3.8" data-suffix="+">0</div>
-          <div class="kpi-label">Años en Pronto Express</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-num" data-count="4">0</div>
-          <div class="kpi-label">Roles profesionales</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-num" data-count="2026" data-nosep="1">0</div>
-          <div class="kpi-label">Egreso UCA (estimado)</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="experiencia">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <span class="cell-ref">B4</span>
-        <h2>Experiencia</h2>
-        <div class="section-rule"></div>
-      </div>
-
-      <div class="timeline">
-        <div class="entry reveal">
-          <div class="entry-date">Dic 2022 — Presente<span class="dur">3 años 8 meses</span></div>
-          <div class="entry-card">
-            <h3>Administrador de Datos</h3>
-            <div class="entry-company">PRONTO! Express — Rosario, Santa Fe</div>
-            <ul>
-              <li><strong>Data management:</strong> administración del ecosistema de datos de ventas, compras y tesorería, como punto central de validación y limpieza de información.</li>
-              <li><strong>Reporting avanzado:</strong> dashboards y listados consolidados (cuentas corrientes, ventas, IVA) para visualizar KPIs financieros y detectar anomalías en tiempo real.</li>
-              <li><strong>Procesos financieros:</strong> ejecución y control de notas de crédito/débito y órdenes de pago, reduciendo errores operativos y mejorando tiempos de cobro.</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="entry reveal">
-          <div class="entry-date">Ene 2023 — Presente<span class="dur">3 años 7 meses</span></div>
-          <div class="entry-card">
-            <h3>Co-Fundador</h3>
-            <div class="entry-company">Tienda Aleré!</div>
-            <p>Desarrollo de la marca y estrategia comercial de un emprendimiento de e-commerce, en paralelo a su rol en Pronto Express.</p>
-          </div>
-        </div>
-
-        <div class="entry reveal">
-          <div class="entry-date">Feb 2019 — Sep 2022<span class="dur">3 años 8 meses</span></div>
-          <div class="entry-card">
-            <h3>Administrativo de Facturación</h3>
-            <div class="entry-company">Grupo Gamma</div>
-            <p>Gestión administrativa de procesos de facturación, base de la experiencia posterior en administración de datos y control financiero.</p>
-          </div>
-        </div>
-
-        <div class="entry reveal">
-          <div class="entry-date">Mar 2016 — Dic 2018<span class="dur">2 años 10 meses</span></div>
-          <div class="entry-card">
-            <h3>Barista</h3>
-            <div class="entry-company">Café Martínez</div>
-            <p>Primer paso en el mundo laboral: atención al cliente y trabajo en equipo bajo presión.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="educacion">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <span class="cell-ref">C7</span>
-        <h2>Educación</h2>
-        <div class="section-rule"></div>
-      </div>
-
-      <div class="edu-grid reveal">
-        <div class="edu-card">
-          <div class="edu-period">Abr 2022 — Dic 2026</div>
-          <h3>Pontificia Universidad Católica Argentina</h3>
-          <p>Licenciatura en Economía Empresarial · Economía de la empresa</p>
-        </div>
-        <div class="edu-card">
-          <div class="edu-period">Sep 2024 — Dic 2024</div>
-          <h3>Santander Open Academy</h3>
-          <p>MBA Essentials 2024 — LSE · Finanzas, general</p>
-        </div>
-        <div class="edu-card">
-          <div class="edu-period">Mar 2024 — Ago 2024</div>
-          <h3>Universidad Tecnológica Nacional (UTN)</h3>
-          <p>Curso Microsoft Power BI — Avanzado · Procesamiento de datos</p>
-        </div>
-        <div class="edu-card">
-          <div class="edu-period">Dic 2025 — Jul 2026</div>
-          <h3>Google Career Certificates</h3>
-          <p>Introducción a fundamentos de Python · Programación informática</p>
-        </div>
-        <div class="edu-card">
-          <div class="edu-period">Dic 2023 — Mar 2024</div>
-          <h3>Coursera</h3>
-          <p>Soporte de TI · Informática</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="skills">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <span class="cell-ref">D2</span>
-        <h2>Aptitudes</h2>
-        <div class="section-rule"></div>
-      </div>
-      <div class="skills-row reveal">
-        <span class="skill-chip">Gestión de Datos Empresariales</span>
-        <span class="skill-chip">Gestión Electrónica de Datos</span>
-        <span class="skill-chip">Mantenimiento de Datos</span>
-        <span class="skill-chip">Power BI · DAX</span>
-        <span class="skill-chip">Reporting Financiero</span>
-        <span class="skill-chip">Excel Avanzado</span>
-        <span class="skill-chip">Python (fundamentos)</span>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer id="contacto">
-  <div class="wrap">
-    <h2 class="reveal">¿Trabajamos juntos en tu próximo <span class="accent">proyecto de datos</span>?</h2>
-    <div class="contact-grid reveal">
-      <div class="contact-item">
-        <span class="contact-label">Email</span>
-        <a href="mailto:lucasselis7@gmail.com">lucasselis7@gmail.com</a>
-      </div>
-      <div class="contact-item">
-        <span class="contact-label">Teléfono</span>
-        <span>+54 341 229 0924</span>
-      </div>
-      <div class="contact-item">
-        <span class="contact-label">LinkedIn</span>
-        <a href="https://www.linkedin.com/in/lucas-selis/" target="_blank" rel="noopener">/in/lucas-selis</a>
-      </div>
-    </div>
-    <div class="foot-note">Rosario, Santa Fe, Argentina — Actualizado Jul. 2026</div>
-  </div>
-</footer>
-
-<script>
-(function(){
-  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* ---- ambient glow dots ---- */
-  var field = document.getElementById('glowField');
-  var colors = ['#3FB8A6','#E8B33D'];
-  var count = reduceMotion ? 0 : 18;
-  for(var i=0;i<count;i++){
-    var s = document.createElement('span');
-    var size = 60 + Math.random()*140;
-    s.style.width = size+'px';
-    s.style.height = size+'px';
-    s.style.left = Math.random()*100+'%';
-    s.style.top = Math.random()*100+'%';
-    s.style.setProperty('--dot-color', colors[i % 2]);
-    s.style.setProperty('--dur', (6+Math.random()*6)+'s');
-    s.style.animationDelay = (Math.random()*4)+'s';
-    field.appendChild(s);
-  }
-
-  /* ---- ticker content ---- */
-  var items = [
-    {t:'Power BI', v:'DAX avanzado', dir:'up'},
-    {t:'Excel', v:'modelos financieros', dir:'up'},
-    {t:'Cuentas corrientes', v:'control diario', dir:'flat'},
-    {t:'IVA', v:'reporting', dir:'up'},
-    {t:'Python', v:'en formación', dir:'up'},
-    {t:'Notas de crédito/débito', v:'gestión', dir:'flat'},
-    {t:'Economía Empresarial', v:'UCA · 2026', dir:'up'},
-    {t:'KPIs de ventas', v:'tiempo real', dir:'up'}
-  ];
-  var track = document.getElementById('tickerTrack');
-  function renderTicks(){
-    var html = '';
-    items.forEach(function(it){
-      var arrow = it.dir === 'up' ? '<span class="up">▲</span>' : (it.dir === 'down' ? '<span class="down">▼</span>' : '<span style="color:var(--muted)">►</span>');
-      html += '<span class="tick">'+arrow+' <b>'+it.t+'</b> · '+it.v+'</span>';
-    });
-    return html;
-  }
-  track.innerHTML = renderTicks() + renderTicks();
-
-  /* ---- scroll reveal ---- */
-  var revealEls = document.querySelectorAll('.reveal');
-  if('IntersectionObserver' in window && !reduceMotion){
-    var io = new IntersectionObserver(function(entries){
-      entries.forEach(function(entry){
-        if(entry.isIntersecting){
-          entry.target.classList.add('in-view');
-          io.unobserve(entry.target);
-        }
-      });
-    }, {threshold:0.15});
-    revealEls.forEach(function(el){ io.observe(el); });
-  } else {
-    revealEls.forEach(function(el){ el.classList.add('in-view'); });
-  }
-
-  /* ---- KPI count-up ---- */
-  var kpiNums = document.querySelectorAll('.kpi-num');
-  function animateCount(el){
-    var target = parseFloat(el.getAttribute('data-count'));
-    var suffix = el.getAttribute('data-suffix') || '';
-    var isDecimal = target % 1 !== 0;
-    var dur = 1400, start = null;
-    function step(ts){
-      if(!start) start = ts;
-      var p = Math.min((ts-start)/dur, 1);
-      var eased = 1 - Math.pow(1-p, 3);
-      var val = target * eased;
-      el.textContent = (isDecimal ? val.toFixed(1) : Math.floor(val)) + suffix;
-      if(p < 1) requestAnimationFrame(step);
-      else el.textContent = (isDecimal ? target.toFixed(1) : target) + suffix;
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #14171C;
+      --paper-raised: #1B1F25;
+      --ink: #EAE7DF;
+      --ink-muted: #989DA3;
+      --line: rgba(234,231,223,0.14);
+      --accent-amber: #E0A64A;
+      --accent-amber-soft: rgba(224,166,74,0.14);
+      --accent-teal: #4EC2BA;
+      --accent-teal-soft: rgba(78,194,186,0.14);
+      --shadow: 0 1px 3px rgba(0,0,0,0.35);
     }
-    requestAnimationFrame(step);
   }
-  if('IntersectionObserver' in window){
-    var kpiIo = new IntersectionObserver(function(entries){
-      entries.forEach(function(entry){
-        if(entry.isIntersecting){
-          kpiNums.forEach(animateCount);
-          kpiIo.disconnect();
-        }
-      });
-    }, {threshold:0.4});
-    var strip = document.querySelector('.kpi-strip');
-    if(strip) kpiIo.observe(strip);
-  } else {
-    kpiNums.forEach(animateCount);
+  :root[data-theme="dark"] {
+    --paper: #14171C;
+    --paper-raised: #1B1F25;
+    --ink: #EAE7DF;
+    --ink-muted: #989DA3;
+    --line: rgba(234,231,223,0.14);
+    --accent-amber: #E0A64A;
+    --accent-amber-soft: rgba(224,166,74,0.14);
+    --accent-teal: #4EC2BA;
+    --accent-teal-soft: rgba(78,194,186,0.14);
+    --shadow: 0 1px 3px rgba(0,0,0,0.35);
+  }
+  :root[data-theme="light"] {
+    --paper: #EFECE3;
+    --paper-raised: #F8F6EF;
+    --ink: #1A1D22;
+    --ink-muted: #5B6167;
+    --line: rgba(26,29,34,0.14);
+    --accent-amber: #8C5F10;
+    --accent-amber-soft: rgba(140,95,16,0.10);
+    --accent-teal: #17635E;
+    --accent-teal-soft: rgba(23,99,94,0.10);
+    --shadow: 0 1px 2px rgba(26,29,34,0.05);
   }
 
-  /* ---- active nav link on scroll ---- */
-  var navLinks = document.querySelectorAll('[data-nav]');
-  var sections = Array.prototype.map.call(navLinks, function(a){
-    return document.querySelector(a.getAttribute('href'));
-  }).filter(Boolean);
-  function onScroll(){
-    var pos = window.scrollY + 140;
-    var current = sections[0];
-    sections.forEach(function(sec){ if(sec.offsetTop <= pos) current = sec; });
-    navLinks.forEach(function(a){
-      a.classList.toggle('active', current && a.getAttribute('href') === '#'+current.id);
-    });
+  * { box-sizing: border-box; }
+  html { background: var(--paper); }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(circle at 1px 1px, var(--line) 1px, transparent 0) 0 0/22px 22px,
+      var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
   }
-  window.addEventListener('scroll', onScroll, {passive:true});
-  onScroll();
+  a { color: var(--accent-amber); }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent-teal); outline-offset: 2px; }
 
-  /* ---- spotlight hover on cards ---- */
-  document.querySelectorAll('.entry-card, .edu-card').forEach(function(card){
-    card.addEventListener('pointermove', function(e){
-      var r = card.getBoundingClientRect();
-      card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-      card.style.setProperty('--my', (e.clientY - r.top) + 'px');
-    });
-  });
-})();
-</script>
+  .wrap { max-width: 840px; margin: 0 auto; padding: 4rem 1.5rem 5rem; }
 
-</body>
-</html>
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-teal);
+    margin: 0 0 1rem;
+  }
+
+  .hero-header {
+    display: flex;
+    align-items: flex-end;
+    gap: 1.35rem;
+    margin-bottom: 0.5rem;
+  }
+  .hero-photo {
+    width: 92px;
+    height: 92px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    filter: grayscale(1) contrast(1.08);
+    flex-shrink: 0;
+  }
+
+  h1.name {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.1rem, 5.4vw, 3.1rem);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    margin: 0;
+  }
+
+  @media (max-width: 480px) {
+    .hero-header { flex-direction: column; align-items: flex-start; gap: 0.9rem; }
+  }
+
+  p.tagline {
+    font-family: var(--font-body);
+    font-style: italic;
+    font-size: 1.15rem;
+    color: var(--ink-muted);
+    max-width: 50ch;
+    margin: 0 0 2.25rem;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 2.5rem;
+  }
+  .stat {
+    background: var(--paper-raised);
+    padding: 1.1rem 1rem;
+  }
+  .stat .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    font-size: 1.4rem;
+    display: block;
+  }
+  .stat .label {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    display: block;
+    margin-top: 0.3rem;
+  }
+
+  .intro {
+    font-size: 1.05rem;
+    max-width: 66ch;
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 2.75rem;
+  }
+  .intro strong { color: var(--ink); }
+
+  h2.section-title {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin: 0 0 1.5rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* timeline (experience / education) */
+  .timeline { display: flex; flex-direction: column; margin-bottom: 3.25rem; }
+  .timeline-item {
+    display: grid;
+    grid-template-columns: 132px 1fr;
+    gap: 1.25rem;
+    padding: 1.05rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .timeline-item:first-child { padding-top: 0; }
+  .timeline-date {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    padding-top: 0.2rem;
+  }
+  .timeline-date .current { color: var(--accent-teal); font-weight: 600; }
+  .timeline-role { font-family: var(--font-display); font-weight: 700; font-size: 1.04rem; margin: 0 0 0.2rem; }
+  .timeline-org {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--accent-amber);
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+  }
+  .timeline-desc { margin: 0; color: var(--ink-muted); font-size: 0.94rem; }
+
+  .cases { display: flex; flex-direction: column; gap: 1.1rem; margin-bottom: 3.5rem; }
+
+  .case {
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 1.6rem 1.75rem;
+    box-shadow: var(--shadow);
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+  .case:hover { border-color: var(--accent-amber); transform: translateY(-2px); }
+
+  .case-meta {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.03em;
+    margin-bottom: 0.65rem;
+  }
+  .case-date { color: var(--accent-teal); font-weight: 600; }
+  .case-domain { color: var(--ink-muted); text-transform: uppercase; }
+  .case-org { margin-left: auto; color: var(--accent-amber); font-weight: 600; }
+
+  .case-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.25rem;
+    margin: 0 0 0.75rem;
+    text-wrap: balance;
+  }
+
+  .case-stack { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.9rem; }
+  .chip {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.55rem;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    color: var(--ink-muted);
+  }
+
+  .case-narrative { margin: 0 0 0.9rem; color: var(--ink); }
+
+  .case-findings { margin: 0 0 1rem; padding-left: 1.15rem; }
+  .case-findings li { margin-bottom: 0.45rem; color: var(--ink); font-size: 0.96rem; }
+  .case-findings li::marker { color: var(--accent-teal); }
+  .case-findings strong { font-variant-numeric: tabular-nums; color: var(--ink); }
+
+  .case-outcome {
+    margin: 0;
+    padding-top: 0.85rem;
+    border-top: 1px dashed var(--line);
+    font-size: 0.98rem;
+  }
+  .outcome-label {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent-amber);
+    font-weight: 700;
+    margin-right: 0.4rem;
+  }
+
+  .matrix {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.75rem;
+    margin-bottom: 3rem;
+  }
+  .matrix h3 {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-teal);
+    margin: 0 0 0.6rem;
+  }
+  .matrix ul { list-style: none; margin: 0; padding: 0; }
+  .matrix li {
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+    padding: 0.25rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .matrix li:last-child { border-bottom: none; }
+
+  footer {
+    border-top: 1px solid var(--line);
+    padding-top: 1.75rem;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+  }
+  .contact-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.1rem;
+    font-family: var(--font-mono);
+    color: var(--ink);
+    margin-bottom: 0.9rem;
+  }
+  .contact-row a { text-decoration: none; border-bottom: 1px solid var(--accent-amber); }
+  footer .note { max-width: 60ch; margin-top: 0.75rem; }
+
+  @media (max-width: 680px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .matrix { grid-template-columns: repeat(2, 1fr); }
+    .timeline-item { grid-template-columns: 1fr; gap: 0.3rem; }
+    .case-org { margin-left: 0; }
+  }
+  @media (max-width: 420px) {
+    .matrix { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .case { transition: none; }
+    .case:hover { transform: none; }
+  }
+</style>
+
+<div class="wrap">
+
+  <div class="hero-header">
+    <img class="hero-photo" src="profile.jpg" alt="Lucas Selis" />
+    <div>
+      <p class="eyebrow">Rosario, Santa Fe, Argentina — dossier compilado a partir de trabajo real</p>
+      <h1 class="name">Lucas Selis</h1>
+    </div>
+  </div>
+  <p class="tagline">Administro datos comerciales y financieros, construyo producto digital, y curso Economía Empresarial — con Claude Code como parte del flujo de trabajo diario, no como demo.</p>
+
+  <div class="stats">
+    <div class="stat"><span class="num">3+ años</span><span class="label">En gestión de datos</span></div>
+    <div class="stat"><span class="num">80/20</span><span class="label">Concentración de cartera detectada</span></div>
+    <div class="stat"><span class="num">6</span><span class="label">Decks estratégicos entregados</span></div>
+    <div class="stat"><span class="num">2</span><span class="label">Roles activos: datos + co-founder</span></div>
+  </div>
+
+  <p class="intro">Soy Administrador de Datos en <strong>Pronto! Express</strong> y co-fundador de <strong>Tienda Aleré!</strong>, cursando Licenciatura en Economía Empresarial en la UCA. Lo que sigue no es una lista de habilidades autodeclaradas: es el análisis real detrás de las últimas decisiones comerciales de la empresa — concentración de cartera, benchmarking de equipo, y correcciones de datos que cambiaron un plan de acción — con IA como herramienta de ejecución, pero con el criterio de negocio puesto por mí en cada paso.</p>
+
+  <h2 class="section-title">Experiencia</h2>
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-date">Dic 2022 — <span class="current">Presente</span></div>
+      <div>
+        <p class="timeline-role">Administrador de Datos</p>
+        <p class="timeline-org">Pronto! Express</p>
+        <p class="timeline-desc">Gestión de ecosistemas de datos de ventas, compras y tesorería. Construcción de dashboards y reporting financiero para la toma de decisiones comerciales.</p>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-date">Ene 2023 — <span class="current">Presente</span></div>
+      <div>
+        <p class="timeline-role">Co-fundador</p>
+        <p class="timeline-org">Tienda Aleré!</p>
+        <p class="timeline-desc">Estrategia de marca y desarrollo del canal de e-commerce, de la propuesta comercial a la implementación técnica de la tienda.</p>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-date">Feb 2019 — Sep 2022</div>
+      <div>
+        <p class="timeline-role">Administrativo de Facturación</p>
+        <p class="timeline-org">Grupo Gamma</p>
+        <p class="timeline-desc">Gestión de procesos de facturación.</p>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-date">Mar 2016 — Dic 2018</div>
+      <div>
+        <p class="timeline-role">Barista</p>
+        <p class="timeline-org">Café Martínez</p>
+        <p class="timeline-desc">Atención al cliente.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="section-title">Análisis y decisiones de negocio recientes</h2>
+  <div class="cases">
+
+    <article class="case">
+      <div class="case-meta"><span class="case-date">30 JUL 2026</span><span class="case-domain">Datos &amp; BI</span><span class="case-org">Pronto! Express</span></div>
+      <h3 class="case-title">Diagnóstico de concentración y calidad de cartera comercial</h3>
+      <div class="case-stack"><span class="chip">Power BI</span><span class="chip">Análisis de Pareto</span><span class="chip">Dashboards interactivos</span></div>
+      <p class="case-narrative">Se construyó un dashboard de facturación pensado para responder no "cuánto vendemos" sino qué tan sano y replicable es lo que se vende.</p>
+      <ul class="case-findings">
+        <li><strong>16 de 59 rutas</strong> explican el 80% de la facturación — las otras 43 son marginales.</li>
+        <li><strong>2 de 11 proveedores</strong> (La Paulina + La Casona) ya cubren el 80% del volumen: dependencia estructural, no diversificación.</li>
+        <li>El ticket promedio estaba <strong>113,7%</strong> por encima de la mediana — inflado por ventas puntuales grandes; la mediana refleja mejor la venta típica.</li>
+        <li>Una ruta con <strong>7,6%</strong> de notas de crédito sobre lo facturado, la más alta del sistema — señal de calidad de venta a revisar.</li>
+      </ul>
+      <p class="case-outcome"><span class="outcome-label">Resultado</span>Métricas puntuales para priorizar dónde diversificar cartera y dónde intervenir en calidad de venta, no solo un total de ventas.</p>
+    </article>
+
+    <article class="case">
+      <div class="case-meta"><span class="case-date">30 JUL 2026</span><span class="case-domain">Datos &amp; Growth</span><span class="case-org">Pronto! Express</span></div>
+      <h3 class="case-title">Benchmark de equipo que expuso un problema de asignación de rutas</h3>
+      <div class="case-stack"><span class="chip">Segmentación de datos</span><span class="chip">Análisis comparativo</span></div>
+      <p class="case-narrative">A pedido, se recortó el análisis a un equipo específico. Antes de aplicar el recorte tal cual se pidió, se cruzó cada vendedor contra su ruta nombrada para confirmar que el dato reflejaba la operación real — y no simplemente lo que decía la planilla.</p>
+      <ul class="case-findings">
+        <li>El resto del equipo factura <strong>86–95%</strong> dentro de su ruta asignada; una vendedora, apenas <strong>9,9%</strong> — el 90% de su venta está fuera de "su" zona.</li>
+        <li>En el trimestre, un vendedor prácticamente dejó de facturar mientras otra creció <strong>106%</strong> — dos señales de gestión en direcciones opuestas, en el mismo equipo.</li>
+      </ul>
+      <p class="case-outcome"><span class="outcome-label">Resultado</span>En vez de aplicar el recorte a ciegas y perder sin querer el 90% de la facturación de una vendedora, se devolvió la pregunta con evidencia — destapando una discrepancia real en el mapeo de rutas.</p>
+    </article>
+
+    <article class="case">
+      <div class="case-meta"><span class="case-date">05 AGO 2026</span><span class="case-domain">Estrategia comercial</span><span class="case-org">Pronto! Express</span></div>
+      <h3 class="case-title">De un error de datos a un plan de acción por vendedor</h3>
+      <div class="case-stack"><span class="chip">Auditoría de datos</span><span class="chip">Presentaciones ejecutivas</span><span class="chip">Reporting por vendedor</span></div>
+      <p class="case-narrative">Al construir las presentaciones de crecimiento por vendedor, un número no cerraba con el conocimiento real del negocio: no era razonable que un vendedor concentrado en pocos clientes apareciera liderando la categoría.</p>
+      <ul class="case-findings">
+        <li>Se confirmó que el ERP duplicaba productos de mostrador bajo un código "OFERTA" de otra lista de precios — el mismo producto contado dos veces como si fueran SKUs distintos.</li>
+        <li>Se re-validaron de forma independiente los <strong>6 decks</strong> ya entregados (empresa + 5 vendedores) antes de tocar nada, para aislar exactamente qué número estaba afectado.</li>
+        <li>La corrección reveló que la penetración real de "queso de corte" en un canal era <strong>98%</strong>, no el 86%/82% "partido" que mostraba el dato sucio — el producto más fuerte del canal, no un empate.</li>
+      </ul>
+      <p class="case-outcome"><span class="outcome-label">Resultado</span>El hallazgo cerró cada deck con una acción concreta de desarrollo de "queso de corte" en el plan de cada vendedor — de diagnóstico a plan operativo.</p>
+    </article>
+
+    <article class="case">
+      <div class="case-meta"><span class="case-date">29 JUL 2026</span><span class="case-domain">Producto Digital</span><span class="case-org">Tienda Aleré!</span></div>
+      <h3 class="case-title">Rediseño de arquitectura de información de la tienda</h3>
+      <div class="case-stack"><span class="chip">Next.js</span><span class="chip">Supabase</span><span class="chip">Mercado Pago</span><span class="chip">TypeScript</span></div>
+      <p class="case-narrative">El catálogo y la portada vivían mezclados en una sola página, forzando a elegir entre presentar la marca o dejar comprar. Se separaron en dos experiencias con objetivos distintos: portada como vidriera, y una página de catálogo real con filtros por categoría y marca, pensada para la decisión de compra.</p>
+      <ul class="case-findings">
+        <li>Sidebar de filtros por categoría/marca y sección de destacados en la portada.</li>
+        <li>Checkout integrado vía Mercado Pago sobre una base Next.js + Supabase.</li>
+      </ul>
+      <p class="case-outcome"><span class="outcome-label">Resultado</span>Arquitectura de información pensada para conversión, no solo un catálogo plano — lista para iterar sobre datos reales de navegación.</p>
+    </article>
+
+  </div>
+
+  <h2 class="section-title">Educación</h2>
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-date">Abr 2022 — <span class="current">Dic 2026</span></div>
+      <div>
+        <p class="timeline-role">Licenciatura en Economía Empresarial</p>
+        <p class="timeline-org">Pontificia Universidad Católica Argentina</p>
+        <p class="timeline-desc">En curso.</p>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-date">Dic 2025 — <span class="current">Jul 2026</span></div>
+      <div>
+        <p class="timeline-role">Fundamentos de Python</p>
+        <p class="timeline-org">Google Career Certificates</p>
+        <p class="timeline-desc">En curso.</p>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-date">Sep 2024 — Dic 2024</div>
+      <div>
+        <p class="timeline-role">MBA Essentials 2024 (LSE, foco en Finanzas)</p>
+        <p class="timeline-org">Santander Open Academy</p>
+        <p class="timeline-desc"></p>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-date">Mar 2024 — Ago 2024</div>
+      <div>
+        <p class="timeline-role">Power BI Avanzado</p>
+        <p class="timeline-org">Universidad Tecnológica Nacional (UTN)</p>
+        <p class="timeline-desc"></p>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-date">Dic 2023 — Mar 2024</div>
+      <div>
+        <p class="timeline-role">Certificación IT Support</p>
+        <p class="timeline-org">Coursera</p>
+        <p class="timeline-desc"></p>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="section-title">Mapa de herramientas</h2>
+  <div class="matrix">
+    <div>
+      <h3>Datos &amp; Finanzas</h3>
+      <ul>
+        <li>Excel avanzado</li>
+        <li>Power BI / DAX</li>
+        <li>Reporting financiero</li>
+        <li>Detección de anomalías</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Producto &amp; Desarrollo</h3>
+      <ul>
+        <li>Next.js / React</li>
+        <li>TypeScript</li>
+        <li>Supabase</li>
+        <li>API Mercado Pago</li>
+        <li>Python (fundamentos)</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Operaciones técnicas</h3>
+      <ul>
+        <li>CI/CD (GitHub Actions)</li>
+        <li>Debugging de logs</li>
+        <li>Shell scripting</li>
+        <li>Auditoría de seguridad</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Método con IA</h3>
+      <ul>
+        <li>Verificación independiente</li>
+        <li>Testing en navegador real</li>
+        <li>Revisión antes de ejecutar</li>
+        <li>Claude Code como flujo diario</li>
+      </ul>
+    </div>
+  </div>
+
+  <footer>
+    <div class="contact-row">
+      <span>lucasselis7@gmail.com</span>
+      <span>+54 341 229 0924</span>
+      <a href="https://www.linkedin.com/in/lucas-selis/">linkedin.com/in/lucas-selis</a>
+      <a href="https://lucasselis.github.io/Portfolio/">Portfolio completo</a>
+    </div>
+    <p class="note">Este dossier se generó a partir de las sesiones de trabajo registradas en Claude Code entre el 29 de julio y el 6 de agosto de 2026, más los datos de estudios y experiencia laboral publicados en el portfolio personal. Cada caso corresponde a trabajo efectivamente realizado.</p>
+  </footer>
+
+</div>
